@@ -71,7 +71,7 @@ export const ATTACK_SURFACE_PRESETS: AttackSurfacePreset[] = [
       { label: 'Mail Subdomains', template: 'site:mail.{domain} OR site:webmail.{domain} OR site:mx.{domain}', engine: 'google' },
       { label: 'CDN Subdomains', template: 'site:cdn.{domain} OR site:static.{domain} OR site:assets.{domain}', engine: 'google' },
       { label: 'Shodan Subdomains', template: 'ssl.cert.subject.cn:*.{domain}', engine: 'shodan' },
-      { label: 'Censys Subdomains', template: 'parsed.names: {domain}', engine: 'censys' },
+      { label: 'Censys Subdomains', template: 'dns.names: {domain}', engine: 'censys' },
     ],
   },
   {
@@ -124,7 +124,7 @@ export const ATTACK_SURFACE_PRESETS: AttackSurfacePreset[] = [
       { label: 'Database Ports', template: 'hostname:{domain} port:3306,5432,1433,27017,6379', engine: 'shodan' },
       { label: 'Mail Servers', template: 'hostname:{domain} port:25,587,993,995', engine: 'shodan' },
       { label: 'DNS Servers', template: 'hostname:{domain} port:53', engine: 'shodan' },
-      { label: 'Censys SSL', template: 'services.tls.certificates.leaf_data.names: {domain}', engine: 'censys' },
+      { label: 'Censys SSL', template: 'services.tls.certificate.names: {domain}', engine: 'censys' },
     ],
   },
   {
@@ -274,6 +274,8 @@ export const ATTACK_SURFACE_PRESETS: AttackSurfacePreset[] = [
     description: 'Investigate individuals across 40+ platforms',
     category: 'social',
     queries: [
+      // === GENERAL WEB PRESENCE ===
+      { label: 'Full Name Search', template: '"{fullName}"', engine: 'google' },
       // === MAJOR SOCIAL NETWORKS ===
       { label: 'LinkedIn Profile', template: 'site:linkedin.com/in "{fullName}"', engine: 'google' },
       { label: 'LinkedIn Posts', template: 'site:linkedin.com/posts "{fullName}"', engine: 'google' },

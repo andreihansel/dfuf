@@ -445,9 +445,16 @@ export default function HomePage() {
   const handleSelectPreset = useCallback((presetId: string | null) => {
     setSelectedPresetId(presetId);
     
-    // Auto-show OSINT fields when a preset is selected
+    // Auto-show OSINT fields and auto-select engines when a preset is selected
     if (presetId) {
       setShowOSINTFields(true);
+      
+      // Find the preset and extract unique engines from its queries
+      const preset = ATTACK_SURFACE_PRESETS.find(p => p.id === presetId);
+      if (preset && preset.queries.length > 0) {
+        const uniqueEngines = new Set(preset.queries.map(q => q.engine));
+        setSelectedEngines(Array.from(uniqueEngines));
+      }
     }
   }, []);
 
