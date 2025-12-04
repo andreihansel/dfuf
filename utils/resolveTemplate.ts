@@ -143,6 +143,38 @@ export function getTemplatePlaceholders(template: string): string[] {
 }
 
 /**
+ * Calculates the "specificity score" of a template based on how many
+ * filled placeholders it uses. Higher score = more targeted/relevant.
+ * 
+ * @param template - The template string to analyze
+ * @param ctx - The KeywordContext containing all field values
+ * @returns Number of filled placeholders used by this template
+ */
+export function getFilledPlaceholderCount(
+  template: string,
+  ctx: KeywordContext
+): number {
+  let count = 0;
+  
+  if (template.includes('{keyword}') && ctx.keyword?.trim()) count++;
+  if (template.includes('{domain}') && ctx.keyword?.trim()) count++; // Domain uses keyword
+  if (template.includes('{fullName}') && ctx.fullName?.trim()) count++;
+  if (template.includes('{username}') && ctx.username?.trim()) count++;
+  if (template.includes('{email}') && ctx.email?.trim()) count++;
+  if (template.includes('{company}') && ctx.company?.trim()) count++;
+  if (template.includes('{phone}') && ctx.phone?.trim()) count++;
+  if (template.includes('{location}') && ctx.location?.trim()) count++;
+  if (template.includes('{jobTitle}') && ctx.jobTitle?.trim()) count++;
+  if (template.includes('{ipAddress}') && ctx.ipAddress?.trim()) count++;
+  if (template.includes('{technology}') && ctx.technology?.trim()) count++;
+  if (template.includes('{productName}') && ctx.productName?.trim()) count++;
+  if (template.includes('{cveId}') && ctx.cveId?.trim()) count++;
+  if (template.includes('{port}') && ctx.port?.trim()) count++;
+  
+  return count;
+}
+
+/**
  * Checks if all placeholders in a template have values in the context.
  * This is stricter than isTemplateValid - requires ALL placeholders to be filled.
  * 

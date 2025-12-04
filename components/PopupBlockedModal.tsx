@@ -1,28 +1,32 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 
 interface PopupBlockedModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onTryAgain: () => void;
+  onProceed: () => void;
   onCopyUrls: () => void;
   urlCount: number;
   isDark?: boolean;
+  onDontShowAgain?: () => void;
 }
 
 /**
- * PopupBlockedModal - Shows instructions when browser blocks popups.
- * Guides users to allow popups and offers fallback options.
+ * PopupBlockedModal - Shows reminder to allow popups before opening multiple tabs.
+ * Guides users to allow popups and offers a Proceed button to continue.
  */
 export default function PopupBlockedModal({
   isOpen,
   onClose,
-  onTryAgain,
+  onProceed,
   onCopyUrls,
   urlCount,
   isDark = false,
+  onDontShowAgain,
 }: PopupBlockedModalProps) {
+  const [dontShowAgain, setDontShowAgain] = useState(false);
+
   if (!isOpen) return null;
 
   const theme = {
@@ -40,6 +44,13 @@ export default function PopupBlockedModal({
     warningText: isDark ? '#fcd34d' : '#92400e',
     stepBg: isDark ? '#0f172a' : '#f9fafb',
     stepBorder: isDark ? '#334155' : '#e5e7eb',
+  };
+
+  const handleProceed = () => {
+    if (dontShowAgain && onDontShowAgain) {
+      onDontShowAgain();
+    }
+    onProceed();
   };
 
   return (
@@ -148,7 +159,7 @@ export default function PopupBlockedModal({
 
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-          <div style={{ fontSize: '48px', marginBottom: '12px' }}>🚫</div>
+          <div style={{ fontSize: '48px', marginBottom: '12px' }}>⚠️</div>
           <h2
             style={{
               margin: 0,
@@ -157,7 +168,7 @@ export default function PopupBlockedModal({
               color: theme.text,
             }}
           >
-            Pop-ups Blocked
+            Allow Pop-ups to Continue
           </h2>
           <p
             style={{
@@ -166,7 +177,7 @@ export default function PopupBlockedModal({
               color: theme.textMuted,
             }}
           >
-            Your browser blocked {urlCount} tab{urlCount !== 1 ? 's' : ''} from opening.
+            You&apos;re about to open {urlCount} tab{urlCount !== 1 ? 's' : ''}. Please allow pop-ups first.
           </p>
         </div>
 
@@ -188,7 +199,7 @@ export default function PopupBlockedModal({
               marginBottom: '12px',
             }}
           >
-            📋 To allow pop-ups:
+            📋 Before proceeding, allow pop-ups for this site:
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -212,8 +223,7 @@ export default function PopupBlockedModal({
                 1
               </div>
               <div style={{ fontSize: '13px', color: theme.text, lineHeight: 1.5 }}>
-                Look for the <strong>popup blocked icon</strong> in your browser&apos;s address bar
-                (usually a small window icon with an X, near the top-right)
+                Click the <strong>lock/info icon</strong> (🔒 or ⓘ) in your browser&apos;s address bar
               </div>
             </div>
 
@@ -237,7 +247,7 @@ export default function PopupBlockedModal({
                 2
               </div>
               <div style={{ fontSize: '13px', color: theme.text, lineHeight: 1.5 }}>
-                Click it and select <strong>&quot;Always allow pop-ups from this site&quot;</strong>
+                Click <strong>&quot;Site settings&quot;</strong> or <strong>&quot;Permissions&quot;</strong>
               </div>
             </div>
 
@@ -261,7 +271,31 @@ export default function PopupBlockedModal({
                 3
               </div>
               <div style={{ fontSize: '13px', color: theme.text, lineHeight: 1.5 }}>
-                Click <strong>&quot;Try Again&quot;</strong> below to open all tabs
+                Set <strong>&quot;Pop-ups and redirects&quot;</strong> to <strong>&quot;Allow&quot;</strong>
+              </div>
+            </div>
+
+            {/* Step 4 */}
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+              <div
+                style={{
+                  width: '24px',
+                  height: '24px',
+                  borderRadius: '50%',
+                  backgroundColor: theme.accentGreen,
+                  color: 'white',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                4
+              </div>
+              <div style={{ fontSize: '13px', color: theme.text, lineHeight: 1.5 }}>
+                Click <strong>&quot;Proceed&quot;</strong> below to open all tabs
               </div>
             </div>
           </div>
@@ -277,7 +311,7 @@ export default function PopupBlockedModal({
               color: theme.textMuted,
             }}
           >
-            <strong>💡 Tip:</strong> In Chrome/Edge, the icon looks like{' '}
+            <strong>💡 Quick tip:</strong> If tabs still don&apos;t open, look for a{' '}
             <code
               style={{
                 backgroundColor: isDark ? '#334155' : '#e5e7eb',
@@ -287,79 +321,72 @@ export default function PopupBlockedModal({
               }}
             >
               🪟✕
-            </code>
-            . In Firefox, look for a yellow bar at the top of the page.
-          </div>
-
-          {/* Alternative: Site Settings */}
-          <div
-            style={{
-              marginTop: '12px',
-              padding: '12px',
-              backgroundColor: isDark ? '#1e3a5f' : '#eff6ff',
-              borderRadius: '6px',
-              border: `1px solid ${isDark ? '#3b82f6' : '#bfdbfe'}`,
-            }}
-          >
-            <div
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                color: theme.text,
-                marginBottom: '8px',
-              }}
-            >
-              🔧 Alternative: Enable via Site Settings
-            </div>
-            <div style={{ fontSize: '12px', color: theme.textMuted, lineHeight: 1.6 }}>
-              <strong>If the icon doesn&apos;t appear:</strong>
-              <ol style={{ margin: '6px 0 0 0', paddingLeft: '18px' }}>
-                <li>Click the <strong>lock/info icon</strong> (🔒 or ⓘ) in the address bar</li>
-                <li>Click <strong>&quot;Site settings&quot;</strong></li>
-                <li>Find <strong>&quot;Pop-ups and redirects&quot;</strong></li>
-                <li>Change from &quot;Block&quot; to <strong>&quot;Allow&quot;</strong></li>
-                <li>Come back and click <strong>&quot;Try Again&quot;</strong></li>
-              </ol>
-            </div>
+            </code>{' '}
+            icon in the address bar after clicking Proceed, then click it to allow pop-ups.
           </div>
         </div>
+
+        {/* Don't show again checkbox */}
+        <label
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            marginBottom: '16px',
+            cursor: 'pointer',
+            fontSize: '13px',
+            color: theme.textMuted,
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={dontShowAgain}
+            onChange={(e) => setDontShowAgain(e.target.checked)}
+            style={{
+              width: '16px',
+              height: '16px',
+              cursor: 'pointer',
+            }}
+          />
+          Don&apos;t show this reminder again
+        </label>
 
         {/* Action buttons */}
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
           <button
-            onClick={onTryAgain}
+            onClick={handleProceed}
             style={{
-              flex: 1,
-              padding: '12px 20px',
+              flex: 2,
+              padding: '14px 24px',
               borderRadius: '8px',
               border: 'none',
-              backgroundColor: theme.accentBlue,
+              backgroundColor: theme.accentGreen,
               color: 'white',
-              fontSize: '14px',
+              fontSize: '15px',
               fontWeight: 600,
               cursor: 'pointer',
-              minWidth: '140px',
+              minWidth: '160px',
             }}
           >
-            🔄 Try Again
+            ✓ Proceed ({urlCount} tab{urlCount !== 1 ? 's' : ''})
           </button>
 
           <button
             onClick={onCopyUrls}
             style={{
               flex: 1,
-              padding: '12px 20px',
+              padding: '14px 20px',
               borderRadius: '8px',
-              border: `2px solid ${theme.accentGreen}`,
+              border: `2px solid ${theme.modalBorder}`,
               backgroundColor: 'transparent',
-              color: theme.accentGreen,
+              color: theme.text,
               fontSize: '14px',
               fontWeight: 600,
               cursor: 'pointer',
-              minWidth: '140px',
+              minWidth: '120px',
             }}
           >
-            📋 Copy All URLs
+            📋 Copy URLs
           </button>
         </div>
 
@@ -371,7 +398,7 @@ export default function PopupBlockedModal({
             textAlign: 'center',
           }}
         >
-          Alternatively, copy all URLs to your clipboard and paste them manually.
+          Or copy all URLs to your clipboard and paste them manually in new tabs.
         </p>
       </div>
 

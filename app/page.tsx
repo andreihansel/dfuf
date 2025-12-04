@@ -4,7 +4,7 @@ import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { DORK_CATEGORIES, type DorkCategory } from '../data/dorkTemplates';
 import { ATTACK_SURFACE_PRESETS, type KeywordContext, type AttackSurfacePreset, type PresetQuery } from '../data/attackSurfacePresets';
 import { SEARCH_ENGINES, type SearchEngineId } from '../data/searchEngines';
-import { resolveTemplateQuery, hasAllPlaceholdersFilled } from '../utils/resolveTemplate';
+import { resolveTemplateQuery, hasAllPlaceholdersFilled, getFilledPlaceholderCount } from '../utils/resolveTemplate';
 import ModeToggle from '../components/ModeToggle';
 import DorkCategorySection from '../components/DorkCategorySection';
 import PresetSelector from '../components/PresetSelector';
@@ -29,6 +29,7 @@ type GeneratedQueryItem = {
   description: string;
   engine: SearchEngineId;
   group?: string; // Optional grouping for organized display
+  specificity?: number; // Number of filled placeholders used (for relevancy sorting)
 };
 
 // Theme colors
@@ -122,15 +123,6 @@ async function copyToClipboard(text: string): Promise<boolean> {
     console.error('Failed to copy to clipboard:', err);
     return false;
   }
-}
-
-/**
- * Opens a search query in a new tab for the specified engine.
- */
-function openQueryInNewTab(query: string, engine: SearchEngineId = 'google'): void {
-  const searchEngine = SEARCH_ENGINES[engine];
-  const url = searchEngine.buildSearchUrl(query);
-  window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 /**
@@ -266,9 +258,18 @@ export default function HomePage() {
   // Advanced OSINT toggle - shows OSINT fields even without a preset
   const [showOSINTFields, setShowOSINTFields] = useState(false);
 
-  // Popup blocked modal state
+  // Popup reminder modal state
   const [showPopupBlockedModal, setShowPopupBlockedModal] = useState(false);
   const [pendingUrls, setPendingUrls] = useState<{ query: string; engine: SearchEngineId }[]>([]);
+  const [hasUserDismissedPopupReminder, setHasUserDismissedPopupReminder] = useState(false);
+
+  // Load popup reminder dismissal state from localStorage
+  useEffect(() => {
+    const dismissed = localStorage.getItem('defuf-popup-reminder-dismissed');
+    if (dismissed === 'true') {
+      setHasUserDismissedPopupReminder(true);
+    }
+  }, []);
 
   // Session persistence - Save session data to localStorage (debounced)
   useEffect(() => {
@@ -489,11 +490,12 @@ export default function HomePage() {
   }, [hasGenerated, keyword, mode, activeCategories, keywordContext]);
 
   // Generate queries for selected preset (DFUF feature)
+  // Sort by specificity: queries using more filled fields appear first (more targeted/relevant)
   const generatedPresetQueries = useMemo((): GeneratedQueryItem[] => {
     if (!hasGenerated || !selectedPreset) return [];
 
     // Filter queries that have valid placeholders filled AND match selected engines
-    return selectedPreset.queries
+    const filteredQueries = selectedPreset.queries
       .filter((query: PresetQuery) => 
         hasAllPlaceholdersFilled(query.template, keywordContext) &&
         selectedEngines.includes(query.engine)
@@ -504,7 +506,13 @@ export default function HomePage() {
         description: query.label,
         engine: query.engine,
         group: query.group, // Preserve group for organized display
+        // Calculate specificity for sorting
+        specificity: getFilledPlaceholderCount(query.template, keywordContext),
       }));
+
+    // Sort by specificity (descending) - most targeted queries first
+    // Secondary sort by original order to maintain consistency for same specificity
+    return filteredQueries.sort((a, b) => b.specificity - a.specificity);
   }, [hasGenerated, selectedPreset, keywordContext, mode, selectedEngines]);
 
   // Group queries by engine for organized display
@@ -740,27 +748,27 @@ export default function HomePage() {
     setTabOpenProgress({ current: 0, total: 0 });
   }, []);
 
-  // Helper function to open tabs with popup detection and rate limiting
-  const openTabsWithPopupDetection = useCallback(async (items: { query: string; engine: SearchEngineId }[]) => {
+  // Helper function to open tabs - shows reminder modal first (unless dismissed)
+  const openTabsWithPopupReminder = useCallback(async (items: { query: string; engine: SearchEngineId }[]) => {
     if (items.length === 0) return;
 
-    // Test if popups are allowed by opening a blank window (without noopener to get a reference)
-    const testWindow = window.open('about:blank', '_blank');
-
-    // Check if popup was blocked
-    if (!testWindow || testWindow.closed || typeof testWindow.closed === 'undefined') {
-      // Popup was blocked - show the modal
-      setPendingUrls(items);
-      setShowPopupBlockedModal(true);
+    // If user has dismissed the reminder, open tabs directly
+    if (hasUserDismissedPopupReminder) {
+      await openTabsWithRateLimit(items);
       return;
     }
 
-    // Popups are allowed - close the test window
-    testWindow.close();
+    // Otherwise, show the reminder modal first
+    setPendingUrls(items);
+    setShowPopupBlockedModal(true);
+  }, [hasUserDismissedPopupReminder, openTabsWithRateLimit]);
 
-    // Use rate-limited tab opener for better UX
-    await openTabsWithRateLimit(items);
-  }, [openTabsWithRateLimit]);
+  // Open a single query - no reminder needed for single tabs
+  const openSingleQuery = useCallback((query: string, engine: SearchEngineId = 'google') => {
+    const searchEngine = SEARCH_ENGINES[engine];
+    const url = searchEngine.buildSearchUrl(query);
+    window.open(url, '_blank');
+  }, []);
 
   // Open all selected queries in tabs (with popup detection and warning for large batches)
   const openAllSelected = useCallback(() => {
@@ -774,8 +782,8 @@ export default function HomePage() {
       if (!confirmed) return;
     }
     
-    openTabsWithPopupDetection(queries);
-  }, [getSelectedQueries, openTabsWithPopupDetection]);
+    openTabsWithPopupReminder(queries);
+  }, [getSelectedQueries, openTabsWithPopupReminder]);
 
   // Copy selected in a category
   const copySelectedInCategory = useCallback(
@@ -800,9 +808,9 @@ export default function HomePage() {
         .filter((q) => selectedTemplates.has(q.templateId))
         .map((q) => ({ query: q.finalQuery, engine: q.engine }));
 
-      openTabsWithPopupDetection(items);
+      openTabsWithPopupReminder(items);
     },
-    [generatedCategoryQueries, selectedTemplates, openTabsWithPopupDetection]
+    [generatedCategoryQueries, selectedTemplates, openTabsWithPopupReminder]
   );
 
   // Copy selected in preset
@@ -870,23 +878,29 @@ export default function HomePage() {
     URL.revokeObjectURL(url);
   }, [filteredPresetQueries, selectedPreset]);
 
-  // Open selected in preset (with popup detection)
+  // Open selected in preset (with popup reminder)
   const openSelectedInPreset = useCallback(() => {
     const items = generatedPresetQueries
       .filter((q) => selectedTemplates.has(q.templateId))
       .map((q) => ({ query: q.finalQuery, engine: q.engine }));
 
-    openTabsWithPopupDetection(items);
-  }, [generatedPresetQueries, selectedTemplates, openTabsWithPopupDetection]);
+    openTabsWithPopupReminder(items);
+  }, [generatedPresetQueries, selectedTemplates, openTabsWithPopupReminder]);
 
-  // Handle popup modal actions
-  const handlePopupTryAgain = useCallback(() => {
+  // Handle popup modal actions - "Proceed" button opens the tabs
+  const handlePopupProceed = useCallback(async () => {
     setShowPopupBlockedModal(false);
-    // Try again with the pending URLs
+    // Open the pending URLs
     if (pendingUrls.length > 0) {
-      openTabsWithPopupDetection(pendingUrls);
+      await openTabsWithRateLimit(pendingUrls);
     }
-  }, [pendingUrls, openTabsWithPopupDetection]);
+  }, [pendingUrls, openTabsWithRateLimit]);
+
+  // Handle "Don't show again" - saves preference and opens tabs
+  const handleDontShowAgain = useCallback(() => {
+    localStorage.setItem('defuf-popup-reminder-dismissed', 'true');
+    setHasUserDismissedPopupReminder(true);
+  }, []);
 
   const handlePopupCopyUrls = useCallback(async () => {
     if (pendingUrls.length > 0) {
@@ -925,8 +939,8 @@ export default function HomePage() {
     
     let count = 0;
     
-    // Count category queries (only if keyword is filled)
-    if (keyword.trim()) {
+    // Count category queries (only if keyword is filled AND Google is selected)
+    if (keyword.trim() && selectedEngines.includes('google')) {
       for (const category of activeCategories) {
         count += category.templates.length;
       }
@@ -987,8 +1001,11 @@ export default function HomePage() {
     setShowHistory(false);
   }, []);
 
-  // Check if any templates are selected
-  const totalSelectedCount = selectedTemplates.size;
+  // Check if any templates are selected (only count valid/visible ones)
+  const totalSelectedCount = useMemo(() => {
+    // Only count selections that exist in the current visible template list
+    return allVisibleTemplateIds.filter(id => selectedTemplates.has(id)).length;
+  }, [allVisibleTemplateIds, selectedTemplates]);
 
   // Check if all visible are selected
   const allVisibleSelected =
@@ -1064,12 +1081,13 @@ export default function HomePage() {
       {/* Theme Toggle */}
       <ThemeToggle isDark={isDarkMode} onToggle={toggleTheme} />
 
-      {/* Popup Blocked Modal */}
+      {/* Popup Reminder Modal */}
       <PopupBlockedModal
         isOpen={showPopupBlockedModal}
         onClose={() => setShowPopupBlockedModal(false)}
-        onTryAgain={handlePopupTryAgain}
+        onProceed={handlePopupProceed}
         onCopyUrls={handlePopupCopyUrls}
+        onDontShowAgain={handleDontShowAgain}
         urlCount={pendingUrls.length}
         isDark={isDarkMode}
       />
@@ -2111,7 +2129,7 @@ export default function HomePage() {
                             Copy
                           </button>
                           <button
-                            onClick={() => openQueryInNewTab(q.finalQuery, q.engine)}
+                            onClick={() => openSingleQuery(q.finalQuery, q.engine)}
                             style={{
                               padding: '6px 12px',
                               borderRadius: '4px',
@@ -2279,7 +2297,7 @@ export default function HomePage() {
                                     Copy
                                   </button>
                                   <button
-                                    onClick={() => openQueryInNewTab(q.finalQuery, q.engine)}
+                                    onClick={() => openSingleQuery(q.finalQuery, q.engine)}
                                     style={{
                                       padding: '4px 10px',
                                       borderRadius: '4px',
@@ -2324,7 +2342,7 @@ export default function HomePage() {
                   onCopySelected={() => copySelectedInCategory(category.id)}
                   onOpenSelected={() => openSelectedInCategory(category.id)}
                   onCopySingle={copyToClipboard}
-                  onSearchSingle={(query) => openQueryInNewTab(query, 'google')}
+                  onSearchSingle={(query) => openSingleQuery(query, 'google')}
                   isDark={isDarkMode}
                 />
               );

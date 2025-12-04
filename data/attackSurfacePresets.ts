@@ -274,6 +274,31 @@ export const ATTACK_SURFACE_PRESETS: AttackSurfacePreset[] = [
     description: 'Investigate individuals across 40+ platforms',
     category: 'social',
     queries: [
+      // === MOST TARGETED (Multiple Fields) ===
+      { label: 'Full Identity (All Fields)', template: '"{fullName}" "{username}" "{company}" "{location}"', engine: 'google' },
+      { label: 'Name + Username + Company', template: '"{fullName}" "{username}" "{company}"', engine: 'google' },
+      { label: 'Name + Username + Location', template: '"{fullName}" "{username}" "{location}"', engine: 'google' },
+      { label: 'Name + Company + Location', template: '"{fullName}" "{company}" "{location}"', engine: 'google' },
+      { label: 'LinkedIn Full Identity', template: 'site:linkedin.com/in "{fullName}" "{company}" "{location}"', engine: 'google' },
+      { label: 'LinkedIn Name + Company', template: 'site:linkedin.com/in "{fullName}" "{company}"', engine: 'google' },
+      { label: 'LinkedIn Name + Location', template: 'site:linkedin.com/in "{fullName}" "{location}"', engine: 'google' },
+      
+      // === NAME + USERNAME CORRELATIONS ===
+      { label: 'Name + Username Cross-Ref', template: '"{fullName}" "{username}"', engine: 'google' },
+      { label: 'Name + Username Social', template: '"{fullName}" "{username}" site:linkedin.com OR site:twitter.com OR site:facebook.com', engine: 'google' },
+      { label: 'Username + Email Correlation', template: '"{username}" "{email}"', engine: 'google' },
+      { label: 'Name + Email Search', template: '"{fullName}" "{email}"', engine: 'google' },
+      
+      // === NAME + COMPANY PROFESSIONAL ===
+      { label: 'Professional Profile', template: '"{fullName}" "{company}" employee OR works OR worked', engine: 'google' },
+      { label: 'News Mentions', template: '"{fullName}" "{company}" news OR announced OR appointed', engine: 'google' },
+      { label: 'Conference Speaker', template: '"{fullName}" "{company}" speaker OR conference OR presentation', engine: 'google' },
+      { label: 'GitHub Professional', template: '"{fullName}" "{company}"', engine: 'github' },
+      
+      // === USERNAME + COMPANY ===
+      { label: 'Username at Company', template: '"{username}" "{company}"', engine: 'google' },
+      { label: 'Username Company GitHub', template: '"{username}" "{company}"', engine: 'github' },
+      
       // === GENERAL WEB PRESENCE ===
       { label: 'Full Name Search', template: '"{fullName}"', engine: 'google' },
       // === MAJOR SOCIAL NETWORKS ===
@@ -393,6 +418,27 @@ export const ATTACK_SURFACE_PRESETS: AttackSurfacePreset[] = [
     description: 'Comprehensive employee discovery with LinkedIn deep searches, conference speakers, patents, and GitHub contributors',
     category: 'social',
     queries: [
+      // === MOST TARGETED (Multiple Fields) ===
+      { label: 'LinkedIn Targeted (All Fields)', template: 'site:linkedin.com/in "{company}" "{jobTitle}" "{location}"', engine: 'google' },
+      { label: 'LinkedIn Title + Location', template: 'site:linkedin.com/in "{company}" "{jobTitle}" "{location}" "present"', engine: 'google' },
+      { label: 'LinkedIn Current + Title + Location', template: 'site:linkedin.com/in "{company}" "{jobTitle}" "{location}" "current"', engine: 'google' },
+      { label: 'Google Targeted Employee', template: '"{company}" "{jobTitle}" "{location}" employee OR staff', engine: 'google' },
+      { label: 'News Employee Targeted', template: '"{company}" "{jobTitle}" "{location}" hired OR appointed OR joined', engine: 'google' },
+      
+      // === TITLE + COMPANY COMBINATIONS ===
+      { label: 'LinkedIn Title Current', template: 'site:linkedin.com/in "{company}" "{jobTitle}" "present"', engine: 'google' },
+      { label: 'LinkedIn Title Former', template: 'site:linkedin.com/in "{company}" "{jobTitle}" "former"', engine: 'google' },
+      { label: 'Google Title Search', template: '"{company}" "{jobTitle}" site:linkedin.com OR site:twitter.com', engine: 'google' },
+      { label: 'Crunchbase Title', template: 'site:crunchbase.com/person "{company}" "{jobTitle}"', engine: 'google' },
+      { label: 'ZoomInfo Title', template: 'site:zoominfo.com "{company}" "{jobTitle}"', engine: 'google' },
+      
+      // === LOCATION + COMPANY COMBINATIONS ===
+      { label: 'LinkedIn Location Current', template: 'site:linkedin.com/in "{company}" "{location}" "present"', engine: 'google' },
+      { label: 'LinkedIn Location Former', template: 'site:linkedin.com/in "{company}" "{location}" "former"', engine: 'google' },
+      { label: 'Google Location Search', template: '"{company}" "{location}" employee OR team site:linkedin.com', engine: 'google' },
+      { label: 'Indeed Location Jobs', template: 'site:indeed.com "{company}" "{location}"', engine: 'google' },
+      { label: 'Glassdoor Location', template: 'site:glassdoor.com "{company}" "{location}"', engine: 'google' },
+      
       // === LINKEDIN DEEP SEARCHES ===
       { label: 'LinkedIn All Employees', template: 'site:linkedin.com/in "{company}"', engine: 'google' },
       { label: 'LinkedIn Current Employees', template: 'site:linkedin.com/in "{company}" "present"', engine: 'google' },
@@ -537,6 +583,18 @@ export const ATTACK_SURFACE_PRESETS: AttackSurfacePreset[] = [
     description: 'Comprehensive social media presence search with advanced queries',
     category: 'social',
     queries: [
+      // === MOST TARGETED (Multiple Fields) ===
+      { label: 'Full Social Identity', template: '"{fullName}" "{username}" "{company}"', engine: 'google' },
+      { label: 'Name + Username Verify', template: '"{fullName}" "{username}"', engine: 'google' },
+      { label: 'Name + Company Social', template: '"{fullName}" "{company}" site:linkedin.com OR site:twitter.com', engine: 'google' },
+      { label: 'Username + Company', template: '"{username}" "{company}"', engine: 'google' },
+      { label: 'LinkedIn Full Context', template: 'site:linkedin.com "{fullName}" "{company}"', engine: 'google' },
+      { label: 'Twitter Full Context', template: 'site:twitter.com OR site:x.com "{fullName}" "{username}"', engine: 'google' },
+      { label: 'Instagram Full Context', template: 'site:instagram.com "{fullName}" "{username}"', engine: 'google' },
+      { label: 'Facebook Full Context', template: 'site:facebook.com "{fullName}" "{username}"', engine: 'google' },
+      { label: 'TikTok Full Context', template: 'site:tiktok.com "{fullName}" "{username}"', engine: 'google' },
+      { label: 'YouTube Full Context', template: 'site:youtube.com "{fullName}" "{username}"', engine: 'google' },
+      
       // === LINKEDIN (Professional) ===
       { label: 'LinkedIn Profile', template: 'site:linkedin.com/in "{fullName}"', engine: 'google' },
       { label: 'LinkedIn Username', template: 'site:linkedin.com/in/{username}', engine: 'google' },
@@ -1045,6 +1103,18 @@ export const ATTACK_SURFACE_PRESETS: AttackSurfacePreset[] = [
     description: 'Paste sites, leaked databases, indexed forums, and dark web surface searches',
     category: 'credentials',
     queries: [
+      // === MOST TARGETED (Multiple Fields) ===
+      { label: 'Full Breach Search', template: '"{email}" "{domain}" "{company}" breach OR leaked', engine: 'google' },
+      { label: 'Email + Domain Breach', template: '"{email}" "{domain}" breach OR dump OR leaked', engine: 'google' },
+      { label: 'Company + Domain Breach', template: '"{company}" "{domain}" breach OR hacked OR leaked', engine: 'google' },
+      { label: 'Email + Username Leak', template: '"{email}" "{username}" leaked OR breach OR dump', engine: 'google' },
+      { label: 'Company + Email Breach', template: '"{company}" "{email}" breach OR leaked', engine: 'google' },
+      { label: 'Domain + Username Leak', template: '"{domain}" "{username}" breach OR leaked OR credentials', engine: 'google' },
+      { label: 'Full Identity Paste', template: '"{email}" "{username}" site:pastebin.com OR site:paste.ee', engine: 'google' },
+      { label: 'Company Domain Paste', template: '"{company}" "{domain}" site:pastebin.com OR site:ghostbin.com', engine: 'google' },
+      { label: 'Email Domain Stealer', template: '"{email}" "{domain}" stealer OR infostealer OR logs', engine: 'google' },
+      { label: 'Company Ransomware', template: '"{company}" "{domain}" ransomware OR encrypted OR leak site', engine: 'google' },
+      
       // === PASTE SITES ===
       { label: 'Pastebin', template: 'site:pastebin.com "{keyword}"', engine: 'google' },
       { label: 'Pastebin User', template: 'site:pastebin.com/u/ "{username}"', engine: 'google' },
@@ -1181,6 +1251,20 @@ export const ATTACK_SURFACE_PRESETS: AttackSurfacePreset[] = [
     description: 'Comprehensive vulnerability discovery with CVE databases, PoC searches, and exploit resources',
     category: 'vulnerability',
     queries: [
+      // === MOST TARGETED (Multiple Fields) ===
+      { label: 'CVE + Tech + Domain', template: '"{cveId}" "{technology}" site:{domain}', engine: 'google' },
+      { label: 'CVE + Product + Domain', template: '"{cveId}" "{productName}" "{domain}"', engine: 'google' },
+      { label: 'CVE + Tech + Product', template: '"{cveId}" "{technology}" "{productName}"', engine: 'google' },
+      { label: 'Tech + Product Vulns', template: '"{technology}" "{productName}" CVE OR vulnerability OR exploit', engine: 'google' },
+      { label: 'CVE Affects Domain', template: '"{cveId}" "{domain}" affected OR vulnerable', engine: 'google' },
+      { label: 'Domain Tech CVE', template: 'site:{domain} "{technology}" CVE OR vulnerability', engine: 'google' },
+      { label: 'Shodan CVE + Domain', template: 'hostname:{domain} vuln:{cveId}', engine: 'shodan' },
+      { label: 'Shodan Tech + Domain Vuln', template: 'hostname:{domain} product:"{technology}" vuln:', engine: 'shodan' },
+      { label: 'GitHub CVE + Tech PoC', template: '{cveId} "{technology}" poc OR exploit', engine: 'github' },
+      { label: 'GitHub CVE + Product', template: '{cveId} "{productName}"', engine: 'github' },
+      { label: 'CVE + IP Affected', template: '"{cveId}" "{ipAddress}"', engine: 'google' },
+      { label: 'Shodan IP + CVE', template: 'ip:{ipAddress} vuln:{cveId}', engine: 'shodan' },
+      
       // === CVE DATABASE SEARCHES ===
       { label: 'CVE Google Search', template: '{cveId}', engine: 'google' },
       { label: 'NVD CVE Lookup', template: 'site:nvd.nist.gov "{cveId}"', engine: 'google' },
@@ -1421,6 +1505,14 @@ export const ATTACK_SURFACE_PRESETS: AttackSurfacePreset[] = [
     description: 'Search for specific technology usage',
     category: 'code-intel',
     queries: [
+      // === MOST TARGETED (Multiple Fields) ===
+      { label: 'Tech + Company + Domain', template: '"{technology}" "{company}" site:{domain}', engine: 'google' },
+      { label: 'Tech + Company GitHub', template: 'org:{company} "{technology}"', engine: 'github' },
+      { label: 'Tech + Domain + Vuln', template: '"{technology}" site:{domain} vulnerability OR CVE OR security', engine: 'google' },
+      { label: 'Shodan Tech + Domain', template: 'hostname:{domain} product:"{technology}"', engine: 'shodan' },
+      { label: 'Tech + Company Configs', template: '"{company}" "{technology}" filename:config OR filename:.env', engine: 'github' },
+      
+      // === SINGLE FIELD QUERIES ===
       { label: 'Tech Mentions', template: '"{technology}" site:{domain}', engine: 'google' },
       { label: 'Tech in Shodan', template: 'hostname:{domain} "{technology}"', engine: 'shodan' },
       { label: 'Tech Code', template: '"{company}" "{technology}"', engine: 'github' },
@@ -1438,6 +1530,14 @@ export const ATTACK_SURFACE_PRESETS: AttackSurfacePreset[] = [
     description: 'Search by specific port numbers',
     category: 'infrastructure',
     queries: [
+      // === MOST TARGETED (Multiple Fields) ===
+      { label: 'Domain + Port + Company', template: 'hostname:{domain} port:{port} org:"{company}"', engine: 'shodan' },
+      { label: 'Port + Company Org', template: 'port:{port} org:"{company}"', engine: 'shodan' },
+      { label: 'Domain + Port Config', template: '"{company}" "{domain}" port:{port} config', engine: 'github' },
+      { label: 'Port Firewall Company', template: '"{company}" firewall port:{port} "{domain}"', engine: 'github' },
+      { label: 'Censys Domain + Port', template: 'services.port:{port} AND dns.names:{domain}', engine: 'censys' },
+      
+      // === SINGLE FIELD QUERIES ===
       { label: 'Domain + Port', template: 'hostname:{domain} port:{port}', engine: 'shodan' },
       { label: 'Port Services', template: 'port:{port}', engine: 'shodan' },
       { label: 'HTTP Alt Ports', template: 'hostname:{domain} port:8080,8443,8000,3000', engine: 'shodan' },
